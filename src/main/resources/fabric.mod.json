@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "super-client",
+  "version": "${version}",
+  "name": "Super-Client",
+  "description": "One of the best hack clients on the market.",
+  "authors": [
+    "MatuMaKa",
+    "Breacherrr"
+  ],
+  "contact": {
+    "homepage": "https://superclient.org",
+    "discord": "https://discord.gg/superclient",
+    "wiki": "https://wiki.superclient.org"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/super-client/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "org.superclient.superClient.client.SuperClientClient"
+    ],
+    "modmenu": [
+      "org.superclient.superClient.client.modintegration.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "super-client.mixins.json"
+  ],
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.discord": "https://discord.gg/superclient"
+      }
+    }
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}
