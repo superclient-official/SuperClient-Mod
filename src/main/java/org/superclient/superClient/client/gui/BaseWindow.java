@@ -147,7 +147,7 @@ public abstract class BaseWindow {
     }
     protected abstract void renderContent(GuiGraphics graphics, Font font, int mouseX, int mouseY, int wx, int wy, int ww, int wh, int alpha);
     public boolean mouseClicked(MouseButtonEvent event, int screenWidth, int screenHeight) {
-        if (!isVisible()) return false;
+        if (!open || !isVisible()) return false;
         int mouseX = (int) event.x();
         int mouseY = (int) event.y();
         int wx = (int) renderX, wy = (int) renderY, ww = (int) renderWidth, wh = (int) renderHeight;
@@ -188,6 +188,7 @@ public abstract class BaseWindow {
     public void cancelInputCapture() {
     }
     public boolean mouseDragged(MouseButtonEvent event, int screenWidth, int screenHeight) {
+        if (!open) return false;
         int mouseX = (int) event.x();
         int mouseY = (int) event.y();
         if (resizing) {

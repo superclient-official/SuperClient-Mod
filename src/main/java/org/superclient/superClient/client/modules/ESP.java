@@ -1,11 +1,9 @@
 package org.superclient.superClient.client.modules;
-import net.minecraft.client.Camera;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3fc;
 import org.superclient.superClient.client.modules.settings.BooleanSetting;
 import org.superclient.superClient.client.modules.settings.ColorSetting;
 import org.superclient.superClient.client.modules.settings.EntitySelectorSetting;
@@ -57,118 +55,84 @@ public class ESP extends Module {
     }
     public void onRender(GuiGraphics graphics, Entity entity, float partialTick) {
         if (!isEnabled()) return;
-        double[][] corners = getScreenCorners(entity, partialTick);
-        if (corners == null) return;
-        int col = color.getValue();
-        int thickness = Math.max(1, Math.round(lineWidth.getValue()));
-        switch (mode.getValue()) {
-            case OUTLINE -> drawHitboxOutline(graphics, corners, col, thickness);
-            case BOX -> draw2DBox(graphics, getBounds(corners), col, thickness);
-            case FILLED -> drawFilled(graphics, getBounds(corners), col, thickness);
-            case CORNERS -> drawCorners(graphics, getBounds(corners), col, thickness);
-        }
-    }
-    private static final int[][] EDGES = {
-            {0, 1}, {1, 3}, {3, 2}, {2, 0},
-            {4, 5}, {5, 7}, {7, 6}, {6, 4},
-            {0, 4}, {1, 5}, {2, 6}, {3, 7}
-    };
-    private static double[] getBounds(double[][] corners) {
-        double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE;
-        double maxX = -Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
-        for (double[] c : corners) {
-            minX = Math.min(minX, c[0]);
-            minY = Math.min(minY, c[1]);
-            maxX = Math.max(maxX, c[0]);
-            maxY = Math.max(maxY, c[1]);
-        }
-        return new double[]{minX, minY, maxX, maxY};
-    }
-    private void drawHitboxOutline(GuiGraphics graphics, double[][] corners, int col, int thickness) {
-        for (int[] edge : EDGES) {
-            double[] a = corners[edge[0]];
-            double[] b = corners[edge[1]];
-            drawLine(graphics, a[0], a[1], b[0], b[1], thickness, col);
-        }
-    }
-    private void draw2DBox(GuiGraphics graphics, double[] b, int col, int thickness) {
-        double x1 = b[0], y1 = b[1], x2 = b[2], y2 = b[3];
-        drawLine(graphics, x1, y1, x2, y1, thickness, col);
-        drawLine(graphics, x2, y1, x2, y2, thickness, col);
-        drawLine(graphics, x2, y2, x1, y2, thickness, col);
-        drawLine(graphics, x1, y2, x1, y1, thickness, col);
-    }
-    private void drawFilled(GuiGraphics graphics, double[] b, int col, int thickness) {
-        int alpha = Math.min(255, Math.max(0, (col >>> 24) & 0xFF) / 3);
-        int fill = (alpha << 24) | (col & 0x00FFFFFF);
-        graphics.fill((int) Math.floor(b[0]), (int) Math.floor(b[1]),
-                (int) Math.ceil(b[2]), (int) Math.ceil(b[3]), fill);
-        draw2DBox(graphics, b, col, thickness);
-    }
-    private void drawCorners(GuiGraphics graphics, double[] b, int col, int thickness) {
-        double x1 = b[0], y1 = b[1], x2 = b[2], y2 = b[3];
-        double w = x2 - x1, h = y2 - y1;
-        double len = Math.max(3.0, Math.min(24.0, Math.min(w, h) * 0.25));
-        drawLine(graphics, x1, y1, x1 + len, y1, thickness, col);
-        drawLine(graphics, x1, y1, x1, y1 + len, thickness, col);
-        drawLine(graphics, x2, y1, x2 - len, y1, thickness, col);
-        drawLine(graphics, x2, y1, x2, y1 + len, thickness, col);
-        drawLine(graphics, x1, y2, x1 + len, y2, thickness, col);
-        drawLine(graphics, x1, y2, x1, y2 - len, thickness, col);
-        drawLine(graphics, x2, y2, x2 - len, y2, thickness, col);
-        drawLine(graphics, x2, y2, x2, y2 - len, thickness, col);
-    }
-    private void drawLine(GuiGraphics graphics, double x1, double y1, double x2, double y2, int thickness, int col) {
-        double dx = x2 - x1;
-        double dy = y2 - y1;
-        double length = Math.sqrt(dx * dx + dy * dy);
-        if (length < 0.01) return;
-        int lo = -(thickness / 2);
-        int hi = lo + thickness;
-        int xEnd = (int) Math.ceil(length) - lo;
-        var pose = graphics.pose();
-        pose.pushMatrix();
-        pose.translate((float) x1, (float) y1);
-        pose.rotate((float) Math.atan2(dy, dx));
-        graphics.fill(lo, lo, xEnd, hi, col);
-        pose.popMatrix();
-    }
-    private double[][] getScreenCorners(Entity entity, float partialTick) {
-        if (mc.gameRenderer == null || mc.getWindow() == null) return null;
-        Camera camera = mc.gameRenderer.getMainCamera();
-        Vec3 camPos = camera.position();
-        Vector3fc forward = camera.forwardVector();
-        Vector3fc up = camera.upVector();
-        Vector3fc left = camera.leftVector();
-        double lerpX = entity.xo + (entity.getX() - entity.xo) * partialTick;
-        double lerpY = entity.yo + (entity.getY() - entity.yo) * partialTick;
-        double lerpZ = entity.zo + (entity.getZ() - entity.zo) * partialTick;
-        double hw = entity.getBbWidth() / 2.0;
-        double height = entity.getBbHeight();
-        double minX = lerpX - hw, maxX = lerpX + hw;
-        double minY = lerpY, maxY = lerpY + height;
-        double minZ = lerpZ - hw, maxZ = lerpZ + hw;
-        double[][] world = {
-                {minX, minY, minZ}, {maxX, minY, minZ}, {minX, minY, maxZ}, {maxX, minY, maxZ},
-                {minX, maxY, minZ}, {maxX, maxY, minZ}, {minX, maxY, maxZ}, {maxX, maxY, maxZ}
-        };
+        if (mc.getWindow() == null) return;
         int screenW = mc.getWindow().getGuiScaledWidth();
         int screenH = mc.getWindow().getGuiScaledHeight();
-        double fov = Math.toRadians(mc.options.fov().get());
-        double focal = (screenH / 2.0) / Math.tan(fov / 2.0);
-        double[][] result = new double[8][2];
-        for (int i = 0; i < 8; i++) {
-            double dx = world[i][0] - camPos.x;
-            double dy = world[i][1] - camPos.y;
-            double dz = world[i][2] - camPos.z;
-            double vx = -(dx * left.x() + dy * left.y() + dz * left.z());
-            double vy = dx * up.x() + dy * up.y() + dz * up.z();
-            double vz = dx * forward.x() + dy * forward.y() + dz * forward.z();
-            if (vz <= 0.05) return null;
-            result[i][0] = screenW / 2.0 + (vx / vz) * focal;
-            result[i][1] = screenH / 2.0 - (vy / vz) * focal;
+        int col = color.getValue();
+        int thickness = Math.max(1, Math.round(lineWidth.getValue()));
+
+        // When the camera is inside the entity, draw the box along the screen border
+        // so it stays visible instead of projecting to infinity.
+        if (isCameraInside(entity)) {
+            double x1 = 0, y1 = 0, x2 = screenW, y2 = screenH;
+            switch (mode.getValue()) {
+                case OUTLINE, BOX -> draw2DBox(graphics, x1, y1, x2, y2, col, thickness, screenW, screenH);
+                case FILLED -> {
+                    int alpha = Math.min(255, Math.max(0, (col >>> 24) & 0xFF) / 3);
+                    int fill = (alpha << 24) | (col & 0x00FFFFFF);
+                    graphics.fill(0, 0, screenW, screenH, fill);
+                    draw2DBox(graphics, x1, y1, x2, y2, col, thickness, screenW, screenH);
+                }
+                case CORNERS -> drawCorners(graphics, x1, y1, x2, y2, col, thickness, screenW, screenH);
+            }
+            return;
         }
-        return result;
+
+        RenderUtils.Projection p = RenderUtils.projectEntity(entity, partialTick, false);
+        if (p == null) return;
+        switch (mode.getValue()) {
+            case OUTLINE -> {
+                for (double[] seg : p.segments) {
+                    RenderUtils.drawClippedLine(graphics, seg[0], seg[1], seg[2], seg[3],
+                            thickness, col, screenW, screenH);
+                }
+            }
+            case BOX -> draw2DBox(graphics, p.minX, p.minY, p.maxX, p.maxY, col, thickness, screenW, screenH);
+            case FILLED -> {
+                int alpha = Math.min(255, Math.max(0, (col >>> 24) & 0xFF) / 3);
+                int fill = (alpha << 24) | (col & 0x00FFFFFF);
+                int fx1 = (int) Math.floor(Math.max(0, p.minX));
+                int fy1 = (int) Math.floor(Math.max(0, p.minY));
+                int fx2 = (int) Math.ceil(Math.min(screenW, p.maxX));
+                int fy2 = (int) Math.ceil(Math.min(screenH, p.maxY));
+                if (fx2 > fx1 && fy2 > fy1) {
+                    graphics.fill(fx1, fy1, fx2, fy2, fill);
+                }
+                draw2DBox(graphics, p.minX, p.minY, p.maxX, p.maxY, col, thickness, screenW, screenH);
+            }
+            case CORNERS -> drawCorners(graphics, p.minX, p.minY, p.maxX, p.maxY, col, thickness, screenW, screenH);
+        }
+    }
+    private boolean isCameraInside(Entity entity) {
+        if (mc.gameRenderer == null) return false;
+        Vec3 camPos = mc.gameRenderer.getMainCamera().position();
+        return entity.getBoundingBox().inflate(0.05).contains(camPos);
+    }
+    private void draw2DBox(GuiGraphics graphics, double x1, double y1, double x2, double y2,
+                           int col, int thickness, int screenW, int screenH) {
+        double[] clipped = clipRectToScreen(x1, y1, x2, y2, screenW, screenH);
+        if (clipped == null) return;
+        RenderUtils.drawRectOutline(graphics, clipped[0], clipped[1], clipped[2], clipped[3], thickness, col);
+    }
+    private void drawCorners(GuiGraphics graphics, double x1, double y1, double x2, double y2,
+                             int col, int thickness, int screenW, int screenH) {
+        double[] c = clipRectToScreen(x1, y1, x2, y2, screenW, screenH);
+        if (c == null) return;
+        double cx1 = c[0], cy1 = c[1], cx2 = c[2], cy2 = c[3];
+        double w = cx2 - cx1, h = cy2 - cy1;
+        double len = Math.max(3.0, Math.min(24.0, Math.min(w, h) * 0.25));
+        RenderUtils.drawCorner(graphics, cx1, cy1, 1, 1, len, thickness, col);
+        RenderUtils.drawCorner(graphics, cx2, cy1, -1, 1, len, thickness, col);
+        RenderUtils.drawCorner(graphics, cx1, cy2, 1, -1, len, thickness, col);
+        RenderUtils.drawCorner(graphics, cx2, cy2, -1, -1, len, thickness, col);
+    }
+    private double[] clipRectToScreen(double x1, double y1, double x2, double y2, int screenW, int screenH) {
+        double cx1 = Math.max(0, x1);
+        double cy1 = Math.max(0, y1);
+        double cx2 = Math.min(screenW, x2);
+        double cy2 = Math.min(screenH, y2);
+        if (cx2 - cx1 < 1.0 || cy2 - cy1 < 1.0) return null;
+        return new double[]{cx1, cy1, cx2, cy2};
     }
     private boolean isSameTeam(Player player) {
         if (mc.player == null) return false;

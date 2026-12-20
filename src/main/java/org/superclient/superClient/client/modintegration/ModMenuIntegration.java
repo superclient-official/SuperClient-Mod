@@ -6,6 +6,6 @@ import org.superclient.superClient.client.gui.SuperClientScreen;
 public class ModMenuIntegration implements ModMenuApi {
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {
-        return (Screen parent) -> new SuperClientScreen();
+        return (Screen parent) -> new SuperClientScreen(parent);
     }
 }

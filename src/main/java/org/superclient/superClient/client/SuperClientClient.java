@@ -1,5 +1,6 @@
 package org.superclient.superClient.client;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -8,8 +9,6 @@ import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.superclient.superClient.client.api.SuperClientAPI;
 import org.superclient.superClient.client.api.SuperClientEntrypoint;
 import org.superclient.superClient.client.gui.ColorPickerWindow;
@@ -17,11 +16,17 @@ import org.superclient.superClient.client.gui.ModuleSettingsWindow;
 import org.superclient.superClient.client.gui.MultiSelectWindow;
 import org.superclient.superClient.client.gui.SocialsWindow;
 import org.superclient.superClient.client.gui.SuperClientScreen;
+import org.superclient.superClient.client.managers.ConfigManager;
 import org.superclient.superClient.client.managers.ModuleManager;
 import org.superclient.superClient.client.managers.ScreenManager;
 import org.superclient.superClient.client.managers.WindowManager;
 import org.superclient.superClient.client.modules.ESP;
+import org.superclient.superClient.client.modules.Module;
+import org.superclient.superClient.client.modules.Fullbright;
+import org.superclient.superClient.client.modules.Nametags;
+import org.superclient.superClient.client.modules.NoFall;
 import org.superclient.superClient.client.modules.Tracers;
+import org.superclient.superClient.client.util.Debug;
 
 public class SuperClientClient implements ClientModInitializer {
     public static final String MOD_ID = "superclient";
@@ -41,12 +46,26 @@ public class SuperClientClient implements ClientModInitializer {
         openGuiKey = keyCode;
     }
     public static final Component PREFIX = Component.literal("[SuperClient] ");
-    private static final Logger LOG = LoggerFactory.getLogger(MOD_NAME);
     @Override
     public void onInitializeClient() {
-        LOG.info(PREFIX.getString() + "Initialized successfully!");
         ModuleManager.register(new ESP());
         ModuleManager.register(new Tracers());
+        ModuleManager.register(new Nametags());
+        ModuleManager.register(new Fullbright());
+        ModuleManager.register(new NoFall());
+
+        // Load config first so debug mode is known before any other logging happens.
+        ConfigManager.load();
+
+        Debug.log("Starting SuperClient v{} (Minecraft {})", getVersion(), FabricLoader.getInstance()
+                .getModContainer("minecraft")
+                .map(c -> c.getMetadata().getVersion().getFriendlyString())
+                .orElse("unknown"));
+        Debug.log("Registered {} modules", ModuleManager.getModules().size());
+        for (Module module : ModuleManager.getModules()) {
+            Debug.log("  module '{}' [{}] enabled={}", module.getName(),
+                    module.getCategory() == null ? "?" : module.getCategory().getName(), module.isEnabled());
+        }
 
         WindowManager.register(new SocialsWindow());
         WindowManager.register(new ModuleSettingsWindow());
@@ -60,7 +79,18 @@ public class SuperClientClient implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "module_esp"),
                 (graphics, tracker) -> ModuleManager.onHudRender(graphics, tracker.getGameTimeDeltaPartialTick(false)));
         loadExternalEntrypoints();
-        LOG.info(PREFIX + "Loaded " + ModuleManager.getModules().size() + " modules.");
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            Debug.log("Client stopping: saving config and disabling modules");
+            ConfigManager.save();
+            for (Module module : ModuleManager.getModules()) {
+                if (module.isEnabled()) {
+                    Debug.log("Disabling module '{}'", module.getName());
+                }
+                module.setEnabled(false);
+            }
+            Debug.log("Shutdown complete");
+        });
+        Debug.log("Initialization complete");
     }
     private static void loadExternalEntrypoints() {
         SuperClientAPI api = SuperClientAPI.get();
@@ -69,9 +99,9 @@ public class SuperClientClient implements ClientModInitializer {
             String modId = container.getProvider().getMetadata().getId();
             try {
                 container.getEntrypoint().onInitializeSuperClient(api);
-                LOG.info(PREFIX + "Loaded SuperClient integration from " + modId);
+                Debug.log("Loaded SuperClient integration from {}", modId);
             } catch (Throwable t) {
-                LOG.error(PREFIX + "Failed to load SuperClient integration from " + modId, t);
+                Debug.error("Failed to load SuperClient integration from " + modId, t);
             }
         }
     }

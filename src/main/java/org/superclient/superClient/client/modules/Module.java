@@ -4,6 +4,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import org.lwjgl.glfw.GLFW;
 import org.superclient.superClient.client.modules.settings.KeySetting;
 import org.superclient.superClient.client.modules.settings.ModuleSetting;
+import org.superclient.superClient.client.util.Debug;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -94,6 +95,7 @@ public abstract class Module {
     public void setEnabled(boolean value) {
         if (this.enabled == value) return;
         this.enabled = value;
+        Debug.log("Module '{}' {}", name, value ? "enabled" : "disabled");
         if (value) onEnable(); else onDisable();
     }
     public void toggle() { setEnabled(!enabled); }
@@ -101,6 +103,7 @@ public abstract class Module {
         if (keybind.isListening()) {
             keybind.onKeyInput(key);
             setKeyCode(keybind.getValue());
+            Debug.log("Module '{}' keybind set to {}", name, key);
             return;
         }
         if (keyCode != GLFW.GLFW_KEY_UNKNOWN && key == keyCode) toggle();

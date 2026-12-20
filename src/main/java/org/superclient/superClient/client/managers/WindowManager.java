@@ -88,7 +88,7 @@ public class WindowManager {
     public static boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         List<BaseWindow> reversed = reversed();
         for (BaseWindow w : reversed) {
-            if (w.isVisible() && w.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
+            if (w.isOpen() && w.isVisible() && w.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
         }
         return false;
     }
@@ -96,7 +96,7 @@ public class WindowManager {
     public static boolean keyPressed(KeyEvent input) {
         List<BaseWindow> reversed = reversed();
         for (BaseWindow w : reversed) {
-            if (w.isVisible() && w.keyPressed(input)) return true;
+            if (w.isOpen() && w.isVisible() && w.keyPressed(input)) return true;
         }
         return false;
     }
@@ -104,7 +104,7 @@ public class WindowManager {
     public static boolean charTyped(CharacterEvent input) {
         List<BaseWindow> reversed = reversed();
         for (BaseWindow w : reversed) {
-            if (w.isVisible() && w.charTyped(input)) return true;
+            if (w.isOpen() && w.isVisible() && w.charTyped(input)) return true;
         }
         return false;
     }

@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.superclient.superClient.client.SuperClientClient;
 import org.superclient.superClient.client.gui.SuperClientScreen;
 import org.superclient.superClient.client.managers.ModuleManager;
+import org.superclient.superClient.client.util.Debug;
 @Mixin(KeyboardHandler.class)
 public class KeyboardHandlerMixin {
     @Inject(method = "keyPress", at = @At("HEAD"))
@@ -19,6 +20,7 @@ public class KeyboardHandlerMixin {
             if (mc.screen == null) {
                 ModuleManager.onKeyPress(input.key());
                 if (input.key() == SuperClientClient.getOpenGuiKey() && mc.player != null) {
+                    Debug.log("Opening SuperClient GUI");
                     mc.setScreen(new SuperClientScreen());
                 }
             }

@@ -40,12 +40,23 @@ public class ModuleSettingsWindow extends BaseWindow {
     }
     public void openFor(Module module) {
         cancelInteractions();
-        BaseWindow multiSelect = WindowManager.get("multi_select");
-        if (multiSelect != null) multiSelect.close();
+        closeChildWindows();
         this.module = module;
         scrollOffset = 0f;
         scrollOffsetTarget = 0f;
         open();
+    }
+    @Override
+    public void close() {
+        super.close();
+        cancelInteractions();
+        closeChildWindows();
+    }
+    private void closeChildWindows() {
+        BaseWindow multiSelect = WindowManager.get("multi_select");
+        if (multiSelect != null) multiSelect.close();
+        BaseWindow colorPicker = WindowManager.get("color_picker");
+        if (colorPicker != null) colorPicker.close();
     }
     private void cancelInteractions() {
         if (module != null) {

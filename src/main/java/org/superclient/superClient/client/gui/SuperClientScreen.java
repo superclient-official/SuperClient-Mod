@@ -10,9 +10,11 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 import org.superclient.superClient.client.SuperClientClient;
 import org.superclient.superClient.client.gui.utils.GuiUtils;
+import org.superclient.superClient.client.managers.ConfigManager;
 import org.superclient.superClient.client.managers.ModuleManager;
 import org.superclient.superClient.client.managers.WindowManager;
 import org.superclient.superClient.client.modules.Module;
+import org.superclient.superClient.client.util.Debug;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -75,11 +77,15 @@ public class SuperClientScreen extends Screen {
         final String value;
         final int y;
         final boolean keybind;
-        SettingsRow(String label, String value, int y, boolean keybind) {
+        final String id;
+        final boolean toggle;
+        SettingsRow(String label, String value, int y, boolean keybind, String id, boolean toggle) {
             this.label = label;
             this.value = value;
             this.y = y;
             this.keybind = keybind;
+            this.id = id;
+            this.toggle = toggle;
         }
     }
     private final List<NavEntry> navEntries = new ArrayList<>();
@@ -135,8 +141,14 @@ public class SuperClientScreen extends Screen {
     private static final int COLOR_MODULE_ENABLED_BG = 0x334fc3f7;
     private static final int COLOR_MODULE_ENABLED_HOVER = 0x554fc3f7;
     private static final int COLOR_MODULE_HOVER = 0x22FFFFFF;
+    private final Screen parent;
+
     public SuperClientScreen() {
+        this(null);
+    }
+    public SuperClientScreen(Screen parent) {
         super(Component.literal("SuperClient"));
+        this.parent = parent;
     }
     @Override
     protected void init() {
@@ -197,9 +209,11 @@ public class SuperClientScreen extends Screen {
         if (!searching) {
             SectionLayout settingsSection = new SectionLayout("Settings", null, y);
             int rowY = y + CATEGORY_HEADER_H + 2;
-            settingsRows.add(new SettingsRow("Open GUI Key", "", rowY, true));
+            settingsRows.add(new SettingsRow("Open GUI Key", "", rowY, true, "openKey", false));
             rowY += MODULE_ROW_H;
-            settingsRows.add(new SettingsRow("Version", SuperClientClient.getVersion(), rowY, false));
+            settingsRows.add(new SettingsRow("Debug Mode", "", rowY, false, "debug", true));
+            rowY += MODULE_ROW_H;
+            settingsRows.add(new SettingsRow("Version", SuperClientClient.getVersion(), rowY, false, "version", false));
             rowY += MODULE_ROW_H;
             settingsSection.height = (rowY - y) + SECTION_GAP;
             y += settingsSection.height;
@@ -521,16 +535,28 @@ public class SuperClientScreen extends Screen {
             int rY2 = rY1 + MODULE_ROW_H;
             if (rY2 < cY1 || rY1 > cY2) continue;
             boolean hov = mouseX >= rowX1 && mouseX <= rowX2 && mouseY >= rY1 && mouseY <= rY2;
-            String value = row.keybind
-                    ? (listeningForGuiKey ? "Press a key..." : keyName(SuperClientClient.getOpenGuiKey()))
-                    : row.value;
+            String value;
+            if (row.keybind) {
+                value = listeningForGuiKey ? "Press a key..." : keyName(SuperClientClient.getOpenGuiKey());
+            } else if (row.toggle) {
+                value = Debug.isEnabled() ? "ON" : "OFF";
+            } else {
+                value = row.value;
+            }
             if (hov) {
                 GuiUtils.drawRoundedRect(graphics, rowX1, rY1 + 1, rowX2, rY2 - 1, 4,
                         GuiUtils.applyAlpha(COLOR_MODULE_HOVER, openAlpha));
             }
             int textY = rY1 + (MODULE_ROW_H - font.lineHeight) / 2;
             graphics.drawString(font, row.label, rowX1 + 6, textY, GuiUtils.applyAlpha(COLOR_MODULE_TEXT, openAlpha), false);
-            int valueColor = row.keybind ? COLOR_MODULE_ON : COLOR_MODULE_TEXT;
+            int valueColor;
+            if (row.keybind) {
+                valueColor = COLOR_MODULE_ON;
+            } else if (row.toggle) {
+                valueColor = Debug.isEnabled() ? COLOR_MODULE_ON : COLOR_MODULE_OFF;
+            } else {
+                valueColor = COLOR_MODULE_TEXT;
+            }
             graphics.drawString(font, value, rowX2 - 6 - font.width(value), textY, GuiUtils.applyAlpha(valueColor, openAlpha), false);
         }
     }
@@ -641,7 +667,8 @@ public class SuperClientScreen extends Screen {
         int cX1 = rx + navWidth + 4, cY1 = getListTop(ry);
         int cX2 = rx + rw - 4, cY2 = getListBottom(ry, rh);
         int barX1 = cX2 - SCROLLBAR_W - 1;
-        if (mouseX >= barX1 - 2 && mouseX <= cX2 && mouseY >= cY1 && mouseY <= cY2) {
+        boolean hasScrollbar = totalContentHeight > (cY2 - cY1);
+        if (hasScrollbar && mouseX >= barX1 - 2 && mouseX <= cX2 && mouseY >= cY1 && mouseY <= cY2) {
             scrollBarDragging = true;
             scrollBarDragStartY = mouseY;
             scrollBarDragStartOffset = scrollOffsetTarget;
@@ -688,7 +715,18 @@ public class SuperClientScreen extends Screen {
                 if (section.category == null) {
                     for (SettingsRow row : settingsRows) {
                         if (relY >= row.y && relY < row.y + MODULE_ROW_H) {
-                            if (row.keybind) listeningForGuiKey = true;
+                            if (row.keybind) {
+                                listeningForGuiKey = true;
+                            } else if (row.toggle) {
+                                boolean newValue = !Debug.isEnabled();
+                                if (newValue) {
+                                    Debug.setEnabled(true);
+                                    Debug.log("Debug mode enabled via settings");
+                                } else {
+                                    Debug.log("Debug mode disabled via settings");
+                                    Debug.setEnabled(false);
+                                }
+                            }
                             return true;
                         }
                     }
@@ -765,6 +803,11 @@ public class SuperClientScreen extends Screen {
     @Override
     public void onClose() {
         WindowManager.closeAll();
-        super.onClose();
+        ConfigManager.save();
+        if (parent != null) {
+            this.minecraft.setScreen(parent);
+        } else {
+            super.onClose();
+        }
     }
 }
