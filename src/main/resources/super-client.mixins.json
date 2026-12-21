@@ -23,6 +23,7 @@
     "LocalPlayerMixin",
     "MinecraftAccessor",
     "MinecraftMixin",
+    "MouseHandlerMixin",
     "MultiPlayerGameModeAccessor",
     "OptionInstanceAccessor",
     "PerspectiveProjectionMatrixBufferMixin",

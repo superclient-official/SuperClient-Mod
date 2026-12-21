@@ -418,6 +418,28 @@ public class ModuleSettingsWindow extends BaseWindow {
         }
         return false;
     }
+    private KeySetting listeningKey() {
+        if (module == null) return null;
+        for (ModuleSetting<?> setting : module.getSettings()) {
+            if (setting instanceof KeySetting ks && ks.isListening()) return ks;
+        }
+        return null;
+    }
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, int screenWidth, int screenHeight) {
+        KeySetting listening = listeningKey();
+        if (listening != null && isOpen() && isVisible()) {
+            int mouseX = (int) event.x();
+            int mouseY = (int) event.y();
+            int wx = getWinX(), wy = getWinY(), ww = getWinWidth(), wh = getWinHeight();
+            if (mouseX >= wx && mouseX <= wx + ww && mouseY >= wy && mouseY <= wy + wh) {
+                listening.onKeyInput(KeySetting.mouseCode(event.button()));
+                module.setKeyCode(listening.getValue());
+                return true;
+            }
+        }
+        return super.mouseClicked(event, screenWidth, screenHeight);
+    }
     public void onKeyPress(int key) {
         if (module == null) return;
         for (ModuleSetting<?> setting : module.getSettings()) {

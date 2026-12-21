@@ -208,11 +208,13 @@ public class SuperClientScreen extends Screen {
             sections.add(section);
         }
         if (!searching) {
-            SectionLayout settingsSection = new SectionLayout("Settings", null, y);
+            SectionLayout settingsSection = new SectionLayout("General Settings", null, y);
             int rowY = y + CATEGORY_HEADER_H + 2;
             settingsRows.add(new SettingsRow("Open GUI Key", "", rowY, true, "openKey", false));
             rowY += MODULE_ROW_H;
             settingsRows.add(new SettingsRow("Toggle Messages", "", rowY, false, "toggleMessages", true));
+            rowY += MODULE_ROW_H;
+            settingsRows.add(new SettingsRow("Message Location", "", rowY, false, "messageLocation", false));
             rowY += MODULE_ROW_H;
             settingsRows.add(new SettingsRow("Toggle Sound", "", rowY, false, "toggleSound", true));
             rowY += MODULE_ROW_H;
@@ -249,24 +251,7 @@ public class SuperClientScreen extends Screen {
         onSearchChanged();
     }
     private static String keyName(int keyCode) {
-        if (keyCode == GLFW.GLFW_KEY_UNKNOWN) return "None";
-        String special = switch (keyCode) {
-            case GLFW.GLFW_KEY_RIGHT_SHIFT -> "Right Shift";
-            case GLFW.GLFW_KEY_LEFT_SHIFT -> "Left Shift";
-            case GLFW.GLFW_KEY_LEFT_CONTROL -> "Left Ctrl";
-            case GLFW.GLFW_KEY_RIGHT_CONTROL -> "Right Ctrl";
-            case GLFW.GLFW_KEY_LEFT_ALT -> "Left Alt";
-            case GLFW.GLFW_KEY_RIGHT_ALT -> "Right Alt";
-            case GLFW.GLFW_KEY_SPACE -> "Space";
-            case GLFW.GLFW_KEY_TAB -> "Tab";
-            case GLFW.GLFW_KEY_CAPS_LOCK -> "Caps Lock";
-            case GLFW.GLFW_KEY_ENTER -> "Enter";
-            case GLFW.GLFW_KEY_BACKSPACE -> "Backspace";
-            default -> null;
-        };
-        if (special != null) return special.toUpperCase();
-        String name = GLFW.glfwGetKeyName(keyCode, 0);
-        return name != null ? name.toUpperCase() : "Key " + keyCode;
+        return org.superclient.superClient.client.modules.settings.KeySetting.keyName(keyCode);
     }
     private int getListTop(int ry) {
         return ry + topBarHeight + 4 + SEARCH_H + 5;
@@ -545,6 +530,8 @@ public class SuperClientScreen extends Screen {
                 value = listeningForGuiKey ? "Press a key..." : keyName(SuperClientClient.getOpenGuiKey());
             } else if (row.toggle) {
                 value = isSettingsToggleOn(row.id) ? "ON" : "OFF";
+            } else if (row.id.equals("messageLocation")) {
+                value = NotificationManager.getMessageDestination().label();
             } else {
                 value = row.value;
             }
@@ -675,6 +662,11 @@ public class SuperClientScreen extends Screen {
     }
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean handled) {
+        if (listeningForGuiKey) {
+            listeningForGuiKey = false;
+            SuperClientClient.setOpenGuiKey(org.superclient.superClient.client.modules.settings.KeySetting.mouseCode(event.button()));
+            return true;
+        }
         int mouseX = (int) event.x();
         int mouseY = (int) event.y();
         int rx = (int) renderX, ry = (int) renderY, rw = (int) renderWidth, rh = (int) renderHeight;
@@ -747,6 +739,8 @@ public class SuperClientScreen extends Screen {
                                 listeningForGuiKey = true;
                             } else if (row.toggle) {
                                 toggleSettingsRow(row.id);
+                            } else if (row.id.equals("messageLocation")) {
+                                NotificationManager.setMessageDestination(NotificationManager.getMessageDestination().next());
                             }
                             return true;
                         }

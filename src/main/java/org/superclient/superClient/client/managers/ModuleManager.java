@@ -45,6 +45,11 @@ public class ModuleManager {
             m.onKeyPress(key);
         }
     }
+    public static void onMousePress(int button) {
+        for (Module m : modules) {
+            m.onMousePress(button);
+        }
+    }
     public static void onHudRender(GuiGraphics graphics, float partialTick) {
         for (Module m : modules) {
             if (m.isEnabled()) m.onHudRender(graphics, partialTick);

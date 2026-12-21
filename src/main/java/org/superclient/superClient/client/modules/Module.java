@@ -110,6 +110,16 @@ public abstract class Module {
         }
         if (keyCode != GLFW.GLFW_KEY_UNKNOWN && key == keyCode) toggle();
     }
+    public void onMousePress(int button) {
+        int code = KeySetting.mouseCode(button);
+        if (keybind.isListening()) {
+            keybind.onKeyInput(code);
+            setKeyCode(keybind.getValue());
+            Debug.log("Module '{}' keybind set to {}", name, code);
+            return;
+        }
+        if (keyCode == code) toggle();
+    }
     protected <T extends ModuleSetting<?>> T register(T setting) {
         settings.add(setting);
         return setting;

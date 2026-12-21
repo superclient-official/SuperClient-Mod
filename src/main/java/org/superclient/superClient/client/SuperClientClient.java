@@ -142,6 +142,9 @@ public class SuperClientClient implements ClientModInitializer {
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS,
                 Identifier.fromNamespaceAndPath(MOD_ID, "module_esp"),
                 (graphics, tracker) -> ModuleManager.onHudRender(graphics, tracker.getGameTimeDeltaPartialTick(false)));
+        HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS,
+                Identifier.fromNamespaceAndPath(MOD_ID, "toggle_messages"),
+                (graphics, tracker) -> NotificationManager.renderOverlay(graphics));
         loadExternalEntrypoints();
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             Debug.log("Client stopping: saving config and disabling modules");

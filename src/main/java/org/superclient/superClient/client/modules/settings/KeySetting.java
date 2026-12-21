@@ -23,8 +23,28 @@ public class KeySetting extends ModuleSetting<Integer> {
     public boolean isBound() {
         return getValue() != GLFW.GLFW_KEY_UNKNOWN;
     }
+    public static final int MOUSE_CODE_OFFSET = 2;
+    /** Encodes a GLFW mouse button as a bind code (mouse buttons are negative, below GLFW_KEY_UNKNOWN). */
+    public static int mouseCode(int button) {
+        return -MOUSE_CODE_OFFSET - button;
+    }
+    public static boolean isMouseCode(int code) {
+        return code <= -MOUSE_CODE_OFFSET;
+    }
+    public static int mouseButton(int code) {
+        return -MOUSE_CODE_OFFSET - code;
+    }
     public static String keyName(int keyCode) {
         if (keyCode == GLFW.GLFW_KEY_UNKNOWN) return "None";
+        if (isMouseCode(keyCode)) {
+            int button = mouseButton(keyCode);
+            return switch (button) {
+                case GLFW.GLFW_MOUSE_BUTTON_LEFT -> "Mouse Left";
+                case GLFW.GLFW_MOUSE_BUTTON_RIGHT -> "Mouse Right";
+                case GLFW.GLFW_MOUSE_BUTTON_MIDDLE -> "Mouse Middle";
+                default -> "Mouse " + (button + 1);
+            };
+        }
         String special = switch (keyCode) {
             case GLFW.GLFW_KEY_RIGHT_SHIFT -> "Right Shift";
             case GLFW.GLFW_KEY_LEFT_SHIFT -> "Left Shift";

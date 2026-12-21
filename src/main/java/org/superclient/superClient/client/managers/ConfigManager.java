@@ -53,6 +53,13 @@ public final class ConfigManager {
         if (toggleMessages != null) {
             NotificationManager.setChatMessagesEnabled(Boolean.parseBoolean(toggleMessages));
         }
+        String destination = props.getProperty("moduleToggleDestination");
+        if (destination != null) {
+            try {
+                NotificationManager.setMessageDestination(NotificationManager.MessageDestination.valueOf(destination));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
         String toggleSound = props.getProperty("moduleToggleSound");
         if (toggleSound != null) {
             NotificationManager.setSoundEnabled(Boolean.parseBoolean(toggleSound));
@@ -81,6 +88,7 @@ public final class ConfigManager {
         props.setProperty("debugMode", Boolean.toString(Debug.isEnabled()));
         props.setProperty("openGuiKey", Integer.toString(SuperClientClient.getOpenGuiKey()));
         props.setProperty("moduleToggleMessages", Boolean.toString(NotificationManager.isChatMessagesEnabled()));
+        props.setProperty("moduleToggleDestination", NotificationManager.getMessageDestination().name());
         props.setProperty("moduleToggleSound", Boolean.toString(NotificationManager.isSoundEnabled()));
         for (Module module : ModuleManager.getModules()) {
             String prefix = modulePrefix(module);
