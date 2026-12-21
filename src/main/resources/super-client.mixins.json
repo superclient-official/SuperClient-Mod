@@ -4,11 +4,37 @@
   "package": "org.superclient.superClient.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "KeyboardHandlerMixin"
+    "ConnectionMixin",
+    "KeyboardHandlerMixin",
+    "MultiPlayerGameModeMixin"
   ],
   "client": [
+    "BlockCollisionsMixin",
+    "BlockMixin",
+    "ClientPacketListenerMixin",
+    "ConnectScreenMixin",
+    "DeltaTrackerTimerMixin",
+    "DisconnectedScreenMixin",
+    "EntityMixin",
+    "FoodDataMixin",
+    "KeyMappingAccessor",
+    "LivingEntityMixin",
+    "LocalPlayerAccessor",
+    "LocalPlayerMixin",
+    "MinecraftAccessor",
+    "MinecraftMixin",
+    "MultiPlayerGameModeAccessor",
     "OptionInstanceAccessor",
-    "PerspectiveProjectionMatrixBufferMixin"
+    "PerspectiveProjectionMatrixBufferMixin",
+    "PlayerInfoMixin",
+    "PlayerMixin",
+    "PowderSnowBlockMixin",
+    "ScreenMixin",
+    "ServerboundMovePlayerPacketAccessor",
+    "SlimeBlockMixin",
+    "StringDecomposerMixin",
+    "SweetBerryBushBlockMixin",
+    "WebBlockMixin"
   ],
   "injectors": {
     "defaultRequire": 1

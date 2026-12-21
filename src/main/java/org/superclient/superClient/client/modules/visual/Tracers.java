@@ -1,4 +1,7 @@
-package org.superclient.superClient.client.modules;
+package org.superclient.superClient.client.modules.visual;
+
+import org.superclient.superClient.client.modules.Module;
+import org.superclient.superClient.client.modules.RenderUtils;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.Entity;
@@ -6,12 +9,16 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import org.superclient.superClient.client.modules.settings.BooleanSetting;
 import org.superclient.superClient.client.modules.settings.ColorSetting;
+import org.superclient.superClient.client.modules.settings.EntityColorSetting;
 import org.superclient.superClient.client.modules.settings.EntitySelectorSetting;
 import org.superclient.superClient.client.modules.settings.SliderSetting;
 
 public class Tracers extends Module {
     private final ColorSetting color = register(
             new ColorSetting("Color", "Tracer line color", 0xFF00FFFF)
+    );
+    private final EntityColorSetting entityColors = register(
+            new EntityColorSetting("Entity Colors", "Per-entity color overrides")
     );
     private final SliderSetting lineWidth = register(
             new SliderSetting("Line Width", "Thickness of the Tracer lines", 1.0f, 0.5f, 3.0f, 0.5f)
@@ -51,7 +58,7 @@ public class Tracers extends Module {
         if (!isEnabled() || mc.getWindow() == null) return;
         double[] target = RenderUtils.tracerTarget(entity, partialTick);
         if (target == null) return;
-        int col = color.getValue();
+        int col = entityColors.getColor(entity.getType(), color.getValue());
         int thickness = Math.max(1, Math.round(lineWidth.getValue()));
         double screenCenterX = mc.getWindow().getGuiScaledWidth() / 2.0;
         double screenCenterY = mc.getWindow().getGuiScaledHeight() / 2.0;

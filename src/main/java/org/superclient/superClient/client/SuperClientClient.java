@@ -12,20 +12,52 @@ import org.lwjgl.glfw.GLFW;
 import org.superclient.superClient.client.api.SuperClientAPI;
 import org.superclient.superClient.client.api.SuperClientEntrypoint;
 import org.superclient.superClient.client.gui.ColorPickerWindow;
+import org.superclient.superClient.client.gui.EntityColorWindow;
 import org.superclient.superClient.client.gui.ModuleSettingsWindow;
 import org.superclient.superClient.client.gui.MultiSelectWindow;
 import org.superclient.superClient.client.gui.SocialsWindow;
 import org.superclient.superClient.client.gui.SuperClientScreen;
 import org.superclient.superClient.client.managers.ConfigManager;
 import org.superclient.superClient.client.managers.ModuleManager;
+import org.superclient.superClient.client.managers.NotificationManager;
 import org.superclient.superClient.client.managers.ScreenManager;
 import org.superclient.superClient.client.managers.WindowManager;
-import org.superclient.superClient.client.modules.ESP;
+import org.superclient.superClient.client.modules.movement.AirJump;
+import org.superclient.superClient.client.modules.utility.AirPlace;
+import org.superclient.superClient.client.modules.visual.ArmorHUD;
+import org.superclient.superClient.client.modules.utility.AutoClicker;
+import org.superclient.superClient.client.modules.utility.AutoEat;
+import org.superclient.superClient.client.modules.movement.AutoJump;
+import org.superclient.superClient.client.modules.utility.AutoReconnect;
+import org.superclient.superClient.client.modules.utility.AutoRespawn;
+import org.superclient.superClient.client.modules.movement.AutoSprint;
+import org.superclient.superClient.client.modules.utility.AutoTool;
+import org.superclient.superClient.client.modules.combat.AutoTotem;
+import org.superclient.superClient.client.modules.movement.Blink;
+import org.superclient.superClient.client.modules.utility.ChestSwap;
+import org.superclient.superClient.client.modules.movement.ClickTP;
+import org.superclient.superClient.client.modules.utility.Coordinates;
+import org.superclient.superClient.client.modules.utility.DiscordPresence;
+import org.superclient.superClient.client.modules.visual.ESP;
+import org.superclient.superClient.client.modules.movement.FastClimb;
+import org.superclient.superClient.client.modules.utility.FastUse;
+import org.superclient.superClient.client.modules.movement.Flight;
+import org.superclient.superClient.client.modules.movement.GUIMove;
+import org.superclient.superClient.client.modules.movement.Jesus;
 import org.superclient.superClient.client.modules.Module;
-import org.superclient.superClient.client.modules.Fullbright;
-import org.superclient.superClient.client.modules.Nametags;
-import org.superclient.superClient.client.modules.NoFall;
-import org.superclient.superClient.client.modules.Tracers;
+import org.superclient.superClient.client.modules.utility.NameProtect;
+import org.superclient.superClient.client.modules.movement.NoSlow;
+import org.superclient.superClient.client.modules.movement.Parkour;
+import org.superclient.superClient.client.modules.utility.Reach;
+import org.superclient.superClient.client.modules.movement.SafeWalk;
+import org.superclient.superClient.client.modules.movement.Scaffold;
+import org.superclient.superClient.client.modules.utility.SpeedMine;
+import org.superclient.superClient.client.modules.movement.Spider;
+import org.superclient.superClient.client.modules.utility.Fullbright;
+import org.superclient.superClient.client.modules.visual.Nametags;
+import org.superclient.superClient.client.modules.movement.NoFall;
+import org.superclient.superClient.client.modules.visual.Tracers;
+import org.superclient.superClient.client.modules.visual.Trajectories;
 import org.superclient.superClient.client.util.Debug;
 
 public class SuperClientClient implements ClientModInitializer {
@@ -48,11 +80,42 @@ public class SuperClientClient implements ClientModInitializer {
     public static final Component PREFIX = Component.literal("[SuperClient] ");
     @Override
     public void onInitializeClient() {
+        NotificationManager.registerSounds();
         ModuleManager.register(new ESP());
         ModuleManager.register(new Tracers());
         ModuleManager.register(new Nametags());
         ModuleManager.register(new Fullbright());
         ModuleManager.register(new NoFall());
+        ModuleManager.register(new AutoSprint());
+        ModuleManager.register(new Coordinates());
+        ModuleManager.register(new ArmorHUD());
+        ModuleManager.register(new AutoJump());
+        ModuleManager.register(new AutoTool());
+        ModuleManager.register(new AutoEat());
+        ModuleManager.register(new AutoRespawn());
+        ModuleManager.register(new AutoTotem());
+        ModuleManager.register(new Trajectories());
+        ModuleManager.register(new AutoReconnect());
+        ModuleManager.register(new DiscordPresence());
+        ModuleManager.register(new AutoClicker());
+        ModuleManager.register(new AirPlace());
+        ModuleManager.register(new ChestSwap());
+        ModuleManager.register(new AirJump());
+        ModuleManager.register(new Blink());
+        ModuleManager.register(new ClickTP());
+        ModuleManager.register(new FastClimb());
+        ModuleManager.register(new Flight());
+        ModuleManager.register(new GUIMove());
+        ModuleManager.register(new Jesus());
+        ModuleManager.register(new NoSlow());
+        ModuleManager.register(new Parkour());
+        ModuleManager.register(new SafeWalk());
+        ModuleManager.register(new Scaffold());
+        ModuleManager.register(new Spider());
+        ModuleManager.register(new FastUse());
+        ModuleManager.register(new NameProtect());
+        ModuleManager.register(new Reach());
+        ModuleManager.register(new SpeedMine());
 
         // Load config first so debug mode is known before any other logging happens.
         ConfigManager.load();
@@ -69,6 +132,7 @@ public class SuperClientClient implements ClientModInitializer {
 
         WindowManager.register(new SocialsWindow());
         WindowManager.register(new ModuleSettingsWindow());
+        WindowManager.register(new EntityColorWindow());
         WindowManager.register(new ColorPickerWindow());
         WindowManager.register(new MultiSelectWindow());
 

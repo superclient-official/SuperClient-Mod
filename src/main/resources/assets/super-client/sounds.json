@@ -1,0 +1,20 @@
+{
+  "module_enable": {
+    "subtitle": "subtitles.super-client.module_enable",
+    "sounds": [
+      {
+        "name": "super-client:module_enable",
+        "type": "file"
+      }
+    ]
+  },
+  "module_disable": {
+    "subtitle": "subtitles.super-client.module_disable",
+    "sounds": [
+      {
+        "name": "super-client:module_disable",
+        "type": "file"
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 package org.superclient.superClient.client.modules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
 import org.superclient.superClient.client.modules.settings.KeySetting;
 import org.superclient.superClient.client.modules.settings.ModuleSetting;
@@ -97,6 +98,7 @@ public abstract class Module {
         this.enabled = value;
         Debug.log("Module '{}' {}", name, value ? "enabled" : "disabled");
         if (value) onEnable(); else onDisable();
+        org.superclient.superClient.client.managers.NotificationManager.onModuleToggled(name, value);
     }
     public void toggle() { setEnabled(!enabled); }
     public void onKeyPress(int key) {
@@ -115,5 +117,7 @@ public abstract class Module {
     protected void onEnable() {}
     protected void onDisable() {}
     public void onTick() {}
+    /** Called for raw key presses while no screen is open (enabled modules only). */
+    public void onRawKeyPress(KeyEvent input) {}
     public void onHudRender(GuiGraphics graphics, float partialTick) {}
 }

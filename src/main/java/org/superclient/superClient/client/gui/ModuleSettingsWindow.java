@@ -57,6 +57,8 @@ public class ModuleSettingsWindow extends BaseWindow {
         if (multiSelect != null) multiSelect.close();
         BaseWindow colorPicker = WindowManager.get("color_picker");
         if (colorPicker != null) colorPicker.close();
+        BaseWindow entityColors = WindowManager.get("entity_colors");
+        if (entityColors != null) entityColors.close();
     }
     private void cancelInteractions() {
         if (module != null) {
@@ -106,8 +108,12 @@ public class ModuleSettingsWindow extends BaseWindow {
             boolean multiSelectOpen = setting instanceof MultiSelectSetting<?> ms
                     && WindowManager.get("multi_select") instanceof MultiSelectWindow msw
                     && msw.isOpenFor(ms);
+            boolean entityColorsOpen = setting instanceof EntityColorSetting ecs
+                    && WindowManager.get("entity_colors") instanceof EntityColorWindow ecw
+                    && ecw.isOpenFor(ecs);
             boolean highlighted = setting instanceof BooleanSetting bs && bs.getValue()
                     || multiSelectOpen
+                    || entityColorsOpen
                     || setting == editingText
                     || setting instanceof KeySetting ks && ks.isListening();
             if (highlighted) {
@@ -129,6 +135,8 @@ public class ModuleSettingsWindow extends BaseWindow {
                 renderKey(graphics, font, ks, drawX2, rY1, rY2, alpha);
             } else if (setting instanceof MultiSelectSetting<?> ms) {
                 renderMultiSelect(graphics, font, ms, aX1 + 4 + font.width(setting.getName()) + 6, drawX2, rY1, rY2, alpha);
+            } else if (setting instanceof EntityColorSetting ecs) {
+                renderEntityColor(graphics, font, ecs, aX1 + 4 + font.width(setting.getName()) + 6, drawX2, rY1, rY2, alpha);
             } else if (setting instanceof StringSetting ss) {
                 renderString(graphics, font, ss, aX1 + 4 + font.width(setting.getName()) + 6, drawX2, rY1, rY2, alpha);
             }
@@ -200,6 +208,13 @@ public class ModuleSettingsWindow extends BaseWindow {
         int maxW = Math.max(1, x2 - minX - 4);
         String val = fitHead(font, setting.getDisplayValue(), maxW);
         boolean open = WindowManager.get("multi_select") instanceof MultiSelectWindow msw && msw.isOpenFor(setting);
+        int col = open ? 0xFFE8F4FF : COLOR_VALUE;
+        graphics.drawString(font, val, x2 - font.width(val) - 4, rY1 + (ROW_H - font.lineHeight) / 2, GuiUtils.applyAlpha(col, alpha), false);
+    }
+    private void renderEntityColor(GuiGraphics graphics, Font font, EntityColorSetting setting, int minX, int x2, int rY1, int rY2, int alpha) {
+        int maxW = Math.max(1, x2 - minX - 4);
+        String val = fitHead(font, setting.getDisplayValue(), maxW);
+        boolean open = WindowManager.get("entity_colors") instanceof EntityColorWindow ecw && ecw.isOpenFor(setting);
         int col = open ? 0xFFE8F4FF : COLOR_VALUE;
         graphics.drawString(font, val, x2 - font.width(val) - 4, rY1 + (ROW_H - font.lineHeight) / 2, GuiUtils.applyAlpha(col, alpha), false);
     }
@@ -305,6 +320,13 @@ public class ModuleSettingsWindow extends BaseWindow {
                 BaseWindow select = WindowManager.get("multi_select");
                 if (select instanceof MultiSelectWindow multiSelect) {
                     multiSelect.openFor(ms);
+                }
+                return true;
+            }
+            if (setting instanceof EntityColorSetting ecs) {
+                BaseWindow select = WindowManager.get("entity_colors");
+                if (select instanceof EntityColorWindow entityColors) {
+                    entityColors.openFor(ecs);
                 }
                 return true;
             }

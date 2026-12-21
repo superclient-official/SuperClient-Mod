@@ -1,4 +1,7 @@
-package org.superclient.superClient.client.modules;
+package org.superclient.superClient.client.modules.visual;
+
+import org.superclient.superClient.client.modules.Module;
+import org.superclient.superClient.client.modules.RenderUtils;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -6,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.superclient.superClient.client.modules.settings.BooleanSetting;
 import org.superclient.superClient.client.modules.settings.ColorSetting;
+import org.superclient.superClient.client.modules.settings.EntityColorSetting;
 import org.superclient.superClient.client.modules.settings.EntitySelectorSetting;
 import org.superclient.superClient.client.modules.settings.EnumSetting;
 import org.superclient.superClient.client.modules.settings.SliderSetting;
@@ -21,6 +25,9 @@ public class ESP extends Module {
     );
     private final ColorSetting color = register(
             new ColorSetting("Color", "ESP box color", 0xFF00FFFF)
+    );
+    private final EntityColorSetting entityColors = register(
+            new EntityColorSetting("Entity Colors", "Per-entity color overrides")
     );
     private final SliderSetting lineWidth = register(
             new SliderSetting("Line Width", "Thickness of the ESP lines", 1.0f, 0.5f, 3.0f, 0.5f)
@@ -58,7 +65,7 @@ public class ESP extends Module {
         if (mc.getWindow() == null) return;
         int screenW = mc.getWindow().getGuiScaledWidth();
         int screenH = mc.getWindow().getGuiScaledHeight();
-        int col = color.getValue();
+        int col = entityColors.getColor(entity.getType(), color.getValue());
         int thickness = Math.max(1, Math.round(lineWidth.getValue()));
 
         // When the camera is inside the entity, draw the box along the screen border

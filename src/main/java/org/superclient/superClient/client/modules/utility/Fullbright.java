@@ -1,4 +1,6 @@
-package org.superclient.superClient.client.modules;
+package org.superclient.superClient.client.modules.utility;
+
+import org.superclient.superClient.client.modules.Module;
 
 import org.superclient.superClient.client.mixin.OptionInstanceAccessor;
 import org.superclient.superClient.client.modules.settings.BooleanSetting;

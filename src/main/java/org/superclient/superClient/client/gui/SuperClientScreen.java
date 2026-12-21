@@ -12,6 +12,7 @@ import org.superclient.superClient.client.SuperClientClient;
 import org.superclient.superClient.client.gui.utils.GuiUtils;
 import org.superclient.superClient.client.managers.ConfigManager;
 import org.superclient.superClient.client.managers.ModuleManager;
+import org.superclient.superClient.client.managers.NotificationManager;
 import org.superclient.superClient.client.managers.WindowManager;
 import org.superclient.superClient.client.modules.Module;
 import org.superclient.superClient.client.util.Debug;
@@ -210,6 +211,10 @@ public class SuperClientScreen extends Screen {
             SectionLayout settingsSection = new SectionLayout("Settings", null, y);
             int rowY = y + CATEGORY_HEADER_H + 2;
             settingsRows.add(new SettingsRow("Open GUI Key", "", rowY, true, "openKey", false));
+            rowY += MODULE_ROW_H;
+            settingsRows.add(new SettingsRow("Toggle Messages", "", rowY, false, "toggleMessages", true));
+            rowY += MODULE_ROW_H;
+            settingsRows.add(new SettingsRow("Toggle Sound", "", rowY, false, "toggleSound", true));
             rowY += MODULE_ROW_H;
             settingsRows.add(new SettingsRow("Debug Mode", "", rowY, false, "debug", true));
             rowY += MODULE_ROW_H;
@@ -539,7 +544,7 @@ public class SuperClientScreen extends Screen {
             if (row.keybind) {
                 value = listeningForGuiKey ? "Press a key..." : keyName(SuperClientClient.getOpenGuiKey());
             } else if (row.toggle) {
-                value = Debug.isEnabled() ? "ON" : "OFF";
+                value = isSettingsToggleOn(row.id) ? "ON" : "OFF";
             } else {
                 value = row.value;
             }
@@ -553,11 +558,34 @@ public class SuperClientScreen extends Screen {
             if (row.keybind) {
                 valueColor = COLOR_MODULE_ON;
             } else if (row.toggle) {
-                valueColor = Debug.isEnabled() ? COLOR_MODULE_ON : COLOR_MODULE_OFF;
+                valueColor = isSettingsToggleOn(row.id) ? COLOR_MODULE_ON : COLOR_MODULE_OFF;
             } else {
                 valueColor = COLOR_MODULE_TEXT;
             }
             graphics.drawString(font, value, rowX2 - 6 - font.width(value), textY, GuiUtils.applyAlpha(valueColor, openAlpha), false);
+        }
+    }
+    private static boolean isSettingsToggleOn(String id) {
+        return switch (id) {
+            case "toggleMessages" -> NotificationManager.isChatMessagesEnabled();
+            case "toggleSound" -> NotificationManager.isSoundEnabled();
+            default -> Debug.isEnabled();
+        };
+    }
+    private static void toggleSettingsRow(String id) {
+        switch (id) {
+            case "toggleMessages" -> NotificationManager.setChatMessagesEnabled(!NotificationManager.isChatMessagesEnabled());
+            case "toggleSound" -> NotificationManager.setSoundEnabled(!NotificationManager.isSoundEnabled());
+            default -> {
+                boolean newValue = !Debug.isEnabled();
+                if (newValue) {
+                    Debug.setEnabled(true);
+                    Debug.log("Debug mode enabled via settings");
+                } else {
+                    Debug.log("Debug mode disabled via settings");
+                    Debug.setEnabled(false);
+                }
+            }
         }
     }
     private void renderSocialsButton(GuiGraphics graphics, int mouseX, int mouseY, int rx, int ry, int rw, int rh, int openAlpha) {
@@ -718,14 +746,7 @@ public class SuperClientScreen extends Screen {
                             if (row.keybind) {
                                 listeningForGuiKey = true;
                             } else if (row.toggle) {
-                                boolean newValue = !Debug.isEnabled();
-                                if (newValue) {
-                                    Debug.setEnabled(true);
-                                    Debug.log("Debug mode enabled via settings");
-                                } else {
-                                    Debug.log("Debug mode disabled via settings");
-                                    Debug.setEnabled(false);
-                                }
+                                toggleSettingsRow(row.id);
                             }
                             return true;
                         }

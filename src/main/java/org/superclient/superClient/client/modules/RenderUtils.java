@@ -200,6 +200,24 @@ public final class RenderUtils {
     }
 
     /**
+     * Projects an arbitrary world-space point to screen coordinates {x, y}.
+     * Returns null if the point is behind the camera.
+     */
+    public static double[] projectPoint(double x, double y, double z) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.gameRenderer == null || mc.getWindow() == null) return null;
+        Camera camera = mc.gameRenderer.getMainCamera();
+        Vec3 camPos = camera.position();
+        Matrix4f viewRotation = viewRotation(camera);
+        Matrix4f projection = getProjection(mc);
+        double[] view = toView(viewRotation, camPos, x, y, z);
+        if (view[2] <= NEAR_PLANE) return null;
+        int screenW = mc.getWindow().getGuiScaledWidth();
+        int screenH = mc.getWindow().getGuiScaledHeight();
+        return projectView(projection, view[0], view[1], view[2], screenW, screenH);
+    }
+
+    /**
      * Screen-space point {x, y} a tracer should point at for the given entity.
      * On-screen entities use their projected center; off-screen and behind-the-camera
      * entities are placed where the ray from the screen center toward them leaves the screen.

@@ -18,6 +18,7 @@ public class KeyboardHandlerMixin {
         if (action == GLFW.GLFW_PRESS) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.screen == null) {
+                ModuleManager.onRawKeyPress(input);
                 ModuleManager.onKeyPress(input.key());
                 if (input.key() == SuperClientClient.getOpenGuiKey() && mc.player != null) {
                     Debug.log("Opening SuperClient GUI");

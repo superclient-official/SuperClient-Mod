@@ -4,6 +4,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.superclient.superClient.client.SuperClientClient;
 import org.superclient.superClient.client.modules.Module;
 import org.superclient.superClient.client.modules.settings.*;
+
 import org.superclient.superClient.client.util.Debug;
 
 import java.io.IOException;
@@ -48,6 +49,14 @@ public final class ConfigManager {
             } catch (NumberFormatException ignored) {
             }
         }
+        String toggleMessages = props.getProperty("moduleToggleMessages");
+        if (toggleMessages != null) {
+            NotificationManager.setChatMessagesEnabled(Boolean.parseBoolean(toggleMessages));
+        }
+        String toggleSound = props.getProperty("moduleToggleSound");
+        if (toggleSound != null) {
+            NotificationManager.setSoundEnabled(Boolean.parseBoolean(toggleSound));
+        }
 
         for (Module module : ModuleManager.getModules()) {
             String prefix = modulePrefix(module);
@@ -71,6 +80,8 @@ public final class ConfigManager {
         Properties props = new Properties();
         props.setProperty("debugMode", Boolean.toString(Debug.isEnabled()));
         props.setProperty("openGuiKey", Integer.toString(SuperClientClient.getOpenGuiKey()));
+        props.setProperty("moduleToggleMessages", Boolean.toString(NotificationManager.isChatMessagesEnabled()));
+        props.setProperty("moduleToggleSound", Boolean.toString(NotificationManager.isSoundEnabled()));
         for (Module module : ModuleManager.getModules()) {
             String prefix = modulePrefix(module);
             props.setProperty(prefix + "enabled", Boolean.toString(module.isEnabled()));
@@ -103,6 +114,30 @@ public final class ConfigManager {
     }
 
     private static String serialize(ModuleSetting<?> setting) {
+        if (setting instanceof BlockSelectorSetting blockSelect) {
+            Object value = blockSelect.getValue();
+            if (value == null) return "";
+            return blockSelect.getValue().stream()
+                    .map(BlockSelectorSetting::keyOf)
+                    .collect(Collectors.joining(MULTI_SELECT_SEPARATOR));
+        }
+        if (setting instanceof ItemSelectorSetting itemSelect) {
+            Object value = itemSelect.getValue();
+            if (value == null) return "";
+            return itemSelect.getValue().stream()
+                    .map(ItemSelectorSetting::keyOf)
+                    .collect(Collectors.joining(MULTI_SELECT_SEPARATOR));
+        }
+        if (setting instanceof EntityColorSetting entityColors) {
+            Object value = entityColors.getValue();
+            if (value == null || entityColors.getValue().isEmpty()) return "";
+            StringBuilder sb = new StringBuilder();
+            for (var entry : entityColors.getValue().entrySet()) {
+                if (sb.length() > 0) sb.append(MULTI_SELECT_SEPARATOR);
+                sb.append(EntityColorSetting.keyOf(entry.getKey())).append('=').append(entry.getValue());
+            }
+            return sb.toString();
+        }
         if (setting instanceof MultiSelectSetting<?> multiSelect) {
             Object value = multiSelect.getValue();
             if (value == null) return "";
@@ -133,6 +168,38 @@ public final class ConfigManager {
                     break;
                 }
             }
+        } else if (setting instanceof BlockSelectorSetting blockSelect) {
+            Set<String> tokens = splitTokens(raw);
+            Set<net.minecraft.world.level.block.Block> selected = new LinkedHashSet<>();
+            for (net.minecraft.world.level.block.Block option : blockSelect.getOptions()) {
+                if (tokens.contains(BlockSelectorSetting.keyOf(option))) selected.add(option);
+            }
+            blockSelect.setValue(selected);
+        } else if (setting instanceof ItemSelectorSetting itemSelect) {
+            Set<String> tokens = splitTokens(raw);
+            Set<net.minecraft.world.item.Item> selected = new LinkedHashSet<>();
+            for (net.minecraft.world.item.Item option : itemSelect.getOptions()) {
+                if (tokens.contains(ItemSelectorSetting.keyOf(option))) selected.add(option);
+            }
+            itemSelect.setValue(selected);
+        } else if (setting instanceof EntityColorSetting entityColors) {
+            java.util.Map<String, Integer> parsed = new java.util.HashMap<>();
+            if (raw != null && !raw.isEmpty()) {
+                for (String token : raw.split(MULTI_SELECT_SEPARATOR)) {
+                    int eq = token.lastIndexOf('=');
+                    if (eq <= 0) continue;
+                    try {
+                        parsed.put(token.substring(0, eq), Integer.parseInt(token.substring(eq + 1)));
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            }
+            java.util.Map<net.minecraft.world.entity.EntityType<?>, Integer> selected = new java.util.LinkedHashMap<>();
+            for (net.minecraft.world.entity.EntityType<?> option : entityColors.getOptions()) {
+                Integer color = parsed.get(EntityColorSetting.keyOf(option));
+                if (color != null) selected.put(option, color);
+            }
+            entityColors.setValue(selected);
         } else if (setting instanceof MultiSelectSetting multiSelect) {
             Set<String> tokens = new HashSet<>();
             if (!raw.isEmpty()) {
@@ -148,5 +215,15 @@ public final class ConfigManager {
             }
             multiSelect.setValue(selected);
         }
+    }
+
+    private static Set<String> splitTokens(String raw) {
+        Set<String> tokens = new HashSet<>();
+        if (raw != null && !raw.isEmpty()) {
+            for (String token : raw.split(MULTI_SELECT_SEPARATOR)) {
+                tokens.add(token);
+            }
+        }
+        return tokens;
     }
 }

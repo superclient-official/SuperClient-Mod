@@ -1,4 +1,7 @@
-package org.superclient.superClient.client.modules;
+package org.superclient.superClient.client.modules.visual;
+
+import org.superclient.superClient.client.modules.Module;
+import org.superclient.superClient.client.modules.RenderUtils;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -56,6 +59,9 @@ public class Nametags extends Module {
     );
     private final SliderSetting offset = register(
             new SliderSetting("Offset", "Gap in pixels between the entity and the nametag", 4.0f, 0.0f, 40.0f, 1.0f)
+    );
+    private final BooleanSetting rotateSides = register(
+            new BooleanSetting("Rotate Sides", "Rotate left/right nametags 90 degrees to sit vertically beside the entity", true)
     );
     private final SliderSetting range = register(
             new SliderSetting("Range", "Maximum target distance", 64.0f, 8.0f, 256.0f, 1.0f)
@@ -230,62 +236,93 @@ public class Nametags extends Module {
         double gap = offset.getValue();
 
         Position pos = position.getValue();
+        boolean verticalSide = rotateSides.getValue()
+                && (pos == Position.LEFT || pos == Position.RIGHT);
         double anchorX;
         double anchorY;
         double boxX1, boxX2, boxY1, boxY2;
-        switch (pos) {
-            case ABOVE -> {
-                anchorX = p.centerX();
-                anchorY = p.minY - gap;
-                boxX1 = -totalWidth / 2.0;
-                boxX2 = totalWidth / 2.0;
-                boxY1 = -totalHeight;
-                boxY2 = 0;
+        float rotation = 0.0f;
+        if (verticalSide) {
+            // Keep the box centered on the anchor so rotating around it stays in place.
+            boxX1 = -totalWidth / 2.0;
+            boxX2 = totalWidth / 2.0;
+            boxY1 = -totalHeight / 2.0;
+            boxY2 = totalHeight / 2.0;
+            double halfThickness = totalHeight * tagScale / 2.0;
+            if (pos == Position.RIGHT) {
+                anchorX = p.maxX + gap + halfThickness;
+                rotation = 90.0f;
+            } else {
+                anchorX = p.minX - gap - halfThickness;
+                rotation = -90.0f;
             }
-            case BELOW -> {
-                anchorX = p.centerX();
-                anchorY = p.maxY + gap;
-                boxX1 = -totalWidth / 2.0;
-                boxX2 = totalWidth / 2.0;
-                boxY1 = 0;
-                boxY2 = totalHeight;
-            }
-            case RIGHT -> {
-                anchorX = p.maxX + gap;
-                anchorY = p.centerY();
-                boxX1 = 0;
-                boxX2 = totalWidth;
-                boxY1 = -totalHeight / 2.0;
-                boxY2 = totalHeight / 2.0;
-            }
-            default -> {
-                anchorX = p.minX - gap;
-                anchorY = p.centerY();
-                boxX1 = -totalWidth;
-                boxX2 = 0;
-                boxY1 = -totalHeight / 2.0;
-                boxY2 = totalHeight / 2.0;
+            anchorY = p.centerY();
+        } else {
+            switch (pos) {
+                case ABOVE -> {
+                    anchorX = p.centerX();
+                    anchorY = p.minY - gap;
+                    boxX1 = -totalWidth / 2.0;
+                    boxX2 = totalWidth / 2.0;
+                    boxY1 = -totalHeight;
+                    boxY2 = 0;
+                }
+                case BELOW -> {
+                    anchorX = p.centerX();
+                    anchorY = p.maxY + gap;
+                    boxX1 = -totalWidth / 2.0;
+                    boxX2 = totalWidth / 2.0;
+                    boxY1 = 0;
+                    boxY2 = totalHeight;
+                }
+                case RIGHT -> {
+                    anchorX = p.maxX + gap;
+                    anchorY = p.centerY();
+                    boxX1 = 0;
+                    boxX2 = totalWidth;
+                    boxY1 = -totalHeight / 2.0;
+                    boxY2 = totalHeight / 2.0;
+                }
+                default -> {
+                    anchorX = p.minX - gap;
+                    anchorY = p.centerY();
+                    boxX1 = -totalWidth;
+                    boxX2 = 0;
+                    boxY1 = -totalHeight / 2.0;
+                    boxY2 = totalHeight / 2.0;
+                }
             }
         }
 
         double screenW = mc.getWindow().getGuiScaledWidth();
         double screenH = mc.getWindow().getGuiScaledHeight();
-        if (anchorX + boxX1 * tagScale < SCREEN_MARGIN) {
-            anchorX = SCREEN_MARGIN - boxX1 * tagScale;
-        }
-        if (anchorX + boxX2 * tagScale > screenW - SCREEN_MARGIN) {
-            anchorX = screenW - SCREEN_MARGIN - boxX2 * tagScale;
-        }
-        if (anchorY + boxY1 * tagScale < SCREEN_MARGIN) {
-            anchorY = SCREEN_MARGIN - boxY1 * tagScale;
-        }
-        if (anchorY + boxY2 * tagScale > screenH - SCREEN_MARGIN) {
-            anchorY = screenH - SCREEN_MARGIN - boxY2 * tagScale;
+        if (verticalSide) {
+            // The box is rotated 90 degrees, so its screen extents are swapped.
+            double halfW = totalHeight * tagScale / 2.0;
+            double halfH = totalWidth * tagScale / 2.0;
+            anchorX = Math.max(SCREEN_MARGIN + halfW, Math.min(screenW - SCREEN_MARGIN - halfW, anchorX));
+            anchorY = Math.max(SCREEN_MARGIN + halfH, Math.min(screenH - SCREEN_MARGIN - halfH, anchorY));
+        } else {
+            if (anchorX + boxX1 * tagScale < SCREEN_MARGIN) {
+                anchorX = SCREEN_MARGIN - boxX1 * tagScale;
+            }
+            if (anchorX + boxX2 * tagScale > screenW - SCREEN_MARGIN) {
+                anchorX = screenW - SCREEN_MARGIN - boxX2 * tagScale;
+            }
+            if (anchorY + boxY1 * tagScale < SCREEN_MARGIN) {
+                anchorY = SCREEN_MARGIN - boxY1 * tagScale;
+            }
+            if (anchorY + boxY2 * tagScale > screenH - SCREEN_MARGIN) {
+                anchorY = screenH - SCREEN_MARGIN - boxY2 * tagScale;
+            }
         }
 
         var pose = graphics.pose();
         pose.pushMatrix();
         pose.translate((float) anchorX, (float) anchorY);
+        if (rotation != 0.0f) {
+            pose.rotate((float) Math.toRadians(rotation));
+        }
         pose.scale(tagScale, tagScale);
 
         if (background.getValue()) {

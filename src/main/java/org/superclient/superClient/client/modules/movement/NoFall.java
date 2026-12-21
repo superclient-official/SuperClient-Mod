@@ -1,4 +1,6 @@
-package org.superclient.superClient.client.modules;
+package org.superclient.superClient.client.modules.movement;
+
+import org.superclient.superClient.client.modules.Module;
 
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.effect.MobEffects;
