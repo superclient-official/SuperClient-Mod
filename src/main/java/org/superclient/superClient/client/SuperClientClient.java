@@ -21,6 +21,7 @@ import org.superclient.superClient.client.managers.ConfigManager;
 import org.superclient.superClient.client.managers.ModuleManager;
 import org.superclient.superClient.client.managers.NotificationManager;
 import org.superclient.superClient.client.managers.ScreenManager;
+import org.superclient.superClient.client.managers.TrustedManager;
 import org.superclient.superClient.client.managers.WindowManager;
 import org.superclient.superClient.client.modules.movement.AirJump;
 import org.superclient.superClient.client.modules.utility.AirPlace;
@@ -119,6 +120,7 @@ public class SuperClientClient implements ClientModInitializer {
 
         // Load config first so debug mode is known before any other logging happens.
         ConfigManager.load();
+        TrustedManager.init();
 
         Debug.log("Starting SuperClient v{} (Minecraft {})", getVersion(), FabricLoader.getInstance()
                 .getModContainer("minecraft")
