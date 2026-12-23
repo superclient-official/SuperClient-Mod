@@ -228,7 +228,13 @@ public final class TrustedManager {
                 pendingAtMs = System.currentTimeMillis();
                 yield Action.WEBHOOK;
             }
-            case NONE -> Action.NONE;
+            case NONE -> {
+                // "Do nothing" stays silent for the player, but the join is
+                // still reported so the admin panel can list connections.
+                pendingJoin = new PendingJoin(tracked, normalized, port, System.currentTimeMillis());
+                pendingAtMs = System.currentTimeMillis();
+                yield Action.NONE;
+            }
         };
     }
 
