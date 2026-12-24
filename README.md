@@ -31,7 +31,6 @@ public final class MySuperClientAddon implements SuperClientEntrypoint {
         api.registerModule(new MyModule());
         api.openWindow("socials");
 
-        // /superclient hello [name] and /superclient hi [name]
         api.registerCommand(SuperClientCommand.builder("hello")
                 .description("Say hello")
                 .usage("/superclient hello [name]")
@@ -39,7 +38,6 @@ public final class MySuperClientAddon implements SuperClientEntrypoint {
                 .executor(ctx -> ctx.reply("Hello, " + ctx.arg(0, "world") + "!"))
                 .build());
 
-        // Shorthand: name, description, executor
         api.registerCommand("ping", "Show your connection status", ctx -> {
             ctx.reply("Pong!");
         });

@@ -3,11 +3,6 @@ package org.superclient.superClient.client.api;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Splits a command line into arguments. Whitespace separates arguments;
- * double quotes group text containing spaces and {@code \"} / {@code \\}
- * escape a quote or backslash inside quotes.
- */
 public final class CommandParser {
     private CommandParser() {}
 

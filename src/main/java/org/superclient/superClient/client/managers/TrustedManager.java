@@ -27,15 +27,6 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Tracked-server rules managed from the SuperClient admin panel.
- *
- * <p>The public config endpoint lists tracked hosts/ports and their action
- * ({@code none}, {@code cancel} or {@code webhook}). Untracked servers are
- * always allowed. For {@code webhook} rules the client tells the website when
- * the player joins and the website posts the Discord webhook, so the webhook
- * URL never leaves the server.</p>
- */
 public final class TrustedManager {
     public enum Action {
         NONE,
@@ -89,7 +80,6 @@ public final class TrustedManager {
         return DEFAULT_BASE_URL;
     }
 
-    /** Called once from the client initializer. Loads the list and refreshes it every 60 seconds. */
     public static void init() {
         refreshAsync();
         SCHEDULER.scheduleWithFixedDelay(TrustedManager::refreshAsync, 60, 60, TimeUnit.SECONDS);
@@ -162,8 +152,7 @@ public final class TrustedManager {
         if (loaded && System.currentTimeMillis() - lastFetchMs < CONFIG_TTL_MS) {
             return true;
         }
-        // Never block the connect screen for long: if the website is down the
-        // player is allowed to connect (fail open).
+
         refresh(2);
         return loaded;
     }
@@ -199,11 +188,6 @@ public final class TrustedManager {
         return wildcard;
     }
 
-    /**
-     * Checks the server a player is connecting to. Returns the action the
-     * connect mixin should apply; untracked servers return {@link Action#NONE}
-     * and queue a "you can connect" message shown once the player joins.
-     */
     public static Action check(String host, int port) {
         pendingMessage = null;
         pendingJoin = null;
@@ -229,8 +213,7 @@ public final class TrustedManager {
                 yield Action.WEBHOOK;
             }
             case NONE -> {
-                // "Do nothing" stays silent for the player, but the join is
-                // still reported so the admin panel can list connections.
+
                 pendingJoin = new PendingJoin(tracked, normalized, port, System.currentTimeMillis());
                 pendingAtMs = System.currentTimeMillis();
                 yield Action.NONE;
@@ -238,7 +221,6 @@ public final class TrustedManager {
         };
     }
 
-    /** Called from the connect mixin when a tracked server's action is cancel. */
     public static void showCancelled(Minecraft minecraft, Screen parent) {
         String message = "This server is tracked by SuperClient, and its rule cancels connections.";
         try {
@@ -251,7 +233,6 @@ public final class TrustedManager {
         }
     }
 
-    /** Called after the player successfully joins a server (ClientPacketListenerMixin). */
     public static void onJoined(Minecraft minecraft) {
         long now = System.currentTimeMillis();
         String message = pendingMessage;
@@ -275,11 +256,6 @@ public final class TrustedManager {
         }
     }
 
-    /**
-     * Links the Minecraft account the player is currently playing on to the
-     * Discord account that generated {@code code} on the website dashboard
-     * ({@code /superclient link <code>}).
-     */
     public static void linkAccount(String code, Minecraft minecraft) {
         if (minecraft == null) return;
         if (code == null || code.isBlank()) {

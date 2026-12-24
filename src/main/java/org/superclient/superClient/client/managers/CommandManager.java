@@ -13,10 +13,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * Registry and dispatcher for client-side {@code /superclient <command>} chat
- * commands. Commands are handled locally and never reach the server.
- */
 public final class CommandManager {
     public static final String ROOT = "superclient";
     public static final String SHORT_ROOT = "sc";
@@ -27,7 +23,6 @@ public final class CommandManager {
 
     private CommandManager() {}
 
-    /** Registers the built-in commands ({@code help} and {@code link}). Safe to call more than once. */
     public static synchronized void registerDefaults() {
         if (defaultsRegistered) return;
         defaultsRegistered = true;
@@ -53,12 +48,6 @@ public final class CommandManager {
                 .build());
     }
 
-    /**
-     * Registers a command. Its name and every alias must be unique among all
-     * registered commands.
-     *
-     * @throws IllegalArgumentException when the name or an alias is already taken
-     */
     public static synchronized SuperClientCommand register(SuperClientCommand command) {
         Objects.requireNonNull(command, "command");
         if (LOOKUP.containsKey(command.name())) {
@@ -77,7 +66,6 @@ public final class CommandManager {
         return command;
     }
 
-    /** Removes a command by its primary name or any of its aliases. Returns true when something was removed. */
     public static synchronized boolean unregister(String nameOrAlias) {
         SuperClientCommand command = LOOKUP.get(SuperClientCommand.normalizeName(nameOrAlias));
         if (command == null) return false;
@@ -89,21 +77,14 @@ public final class CommandManager {
         return true;
     }
 
-    /** Finds a command by name or alias (case-insensitive). */
     public static synchronized SuperClientCommand find(String nameOrAlias) {
         return LOOKUP.get(SuperClientCommand.normalizeName(nameOrAlias));
     }
 
-    /** All registered commands, in registration order. */
     public static synchronized List<SuperClientCommand> getCommands() {
         return List.copyOf(COMMANDS.values());
     }
 
-    /**
-     * Handles a chat line typed by the player. Returns true when SuperClient
-     * consumed the line (it started with {@code /superclient} or {@code /sc}),
-     * in which case the caller must cancel sending it to the server.
-     */
     public static boolean handle(String rawCommand, Minecraft minecraft) {
         String trimmed = rawCommand == null ? "" : rawCommand.trim();
         while (trimmed.startsWith("/")) {

@@ -119,11 +119,9 @@ public class SuperClientClient implements ClientModInitializer {
         ModuleManager.register(new Reach());
         ModuleManager.register(new SpeedMine());
 
-        // Load config first so debug mode is known before any other logging happens.
         ConfigManager.load();
         TrustedManager.init();
-        // Built-in commands are registered before add-on entrypoints run so
-        // add-ons cannot accidentally shadow /superclient help or link.
+
         CommandManager.registerDefaults();
 
         Debug.log("Starting SuperClient v{} (Minecraft {})", getVersion(), FabricLoader.getInstance()

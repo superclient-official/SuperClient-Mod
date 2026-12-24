@@ -7,19 +7,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/**
- * A client-side chat command invoked as {@code /superclient <name> [args...]}
- * (or with the short root {@code /sc}). Register instances with
- * {@link SuperClientAPI#registerCommand(SuperClientCommand)}.
- *
- * <pre>{@code
- * api.registerCommand(SuperClientCommand.builder("hello")
- *         .description("Say hello")
- *         .alias("hi")
- *         .executor(ctx -> ctx.reply("Hello, " + ctx.arg(0, "world") + "!"))
- *         .build());
- * }</pre>
- */
 public final class SuperClientCommand {
     private static final Pattern NAME_PATTERN = Pattern.compile("[a-z0-9][a-z0-9_-]{0,31}");
 
@@ -43,12 +30,10 @@ public final class SuperClientCommand {
         return new Builder(name);
     }
 
-    /** Shorthand for a command with a description and no aliases or custom usage. */
     public static SuperClientCommand of(String name, String description, CommandExecutor executor) {
         return builder(name).description(description).executor(executor).build();
     }
 
-    /** Lowercase command name (the part after {@code /superclient}). */
     public String name() {
         return name;
     }
@@ -57,12 +42,10 @@ public final class SuperClientCommand {
         return description;
     }
 
-    /** How the command is shown in help, e.g. {@code /superclient link <code>}. */
     public String usage() {
         return usage;
     }
 
-    /** Alternate names for this command, lowercase, without duplicates. */
     public List<String> aliases() {
         return aliases;
     }
@@ -71,7 +54,6 @@ public final class SuperClientCommand {
         return executor;
     }
 
-    /** True when {@code value} is a valid command name or alias: 1–32 chars of a–z, 0–9, _ or -. */
     public static boolean isValidName(String value) {
         return value != null && NAME_PATTERN.matcher(normalizeName(value)).matches();
     }
