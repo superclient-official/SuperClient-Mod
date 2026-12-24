@@ -275,6 +275,107 @@ public final class TrustedManager {
         }
     }
 
+    /**
+     * Handles {@code /superclient link <code>} locally without sending it to the
+     * server. The one-time code comes from the player's dashboard and links the
+     * Minecraft account they are currently playing on to their Discord account.
+     *
+     * @return true when the command was handled and should not reach the server
+     */
+    public static boolean handleLinkCommand(String rawCommand, Minecraft minecraft) {
+        if (rawCommand == null) return false;
+        String trimmed = rawCommand.trim();
+        while (trimmed.startsWith("/")) {
+            trimmed = trimmed.substring(1).trim();
+        }
+        String[] parts = trimmed.split("\\s+");
+        if (parts.length < 2) return false;
+        String root = parts[0].toLowerCase(Locale.ROOT);
+        if (!root.equals("superclient") && !root.equals("sc")) return false;
+        if (!parts[1].equalsIgnoreCase("link")) return false;
+
+        if (parts.length < 3) {
+            sendLocalMessage(minecraft, "Usage: /superclient link <code from your dashboard>");
+            return true;
+        }
+        sendLinkClaim(parts[2], minecraft);
+        return true;
+    }
+
+    private static void sendLinkClaim(String code, Minecraft minecraft) {
+        String playerName = minecraft.getUser() != null ? minecraft.getUser().getName() : "";
+        String uuid = minecraft.getUser() != null && minecraft.getUser().getProfileId() != null
+                ? minecraft.getUser().getProfileId().toString()
+                : "";
+        if (playerName.isEmpty() || uuid.isEmpty()) {
+            sendLocalMessage(minecraft, "Could not read your Minecraft account details.");
+            return;
+        }
+
+        JsonObject body = new JsonObject();
+        body.addProperty("code", code);
+        body.addProperty("player", playerName);
+        body.addProperty("uuid", uuid);
+
+        sendLocalMessage(minecraft, "Linking " + playerName + " to your Discord account...");
+        try {
+            HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl() + "/api/link/claim"))
+                    .timeout(Duration.ofSeconds(8))
+                    .header("Content-Type", "application/json")
+                    .header("User-Agent", "SuperClient")
+                    .POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(body), StandardCharsets.UTF_8))
+                    .build();
+            HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+                    .thenAccept(response -> {
+                        String message = parseMessage(response.body());
+                        boolean ok = response.statusCode() >= 200 && response.statusCode() < 300;
+                        if (ok) {
+                            sendLocalMessage(minecraft, message != null
+                                    ? message
+                                    : "Linked " + playerName + " to your Discord account.");
+                        } else {
+                            sendLocalMessage(minecraft, message != null
+                                    ? message
+                                    : "Could not link your Minecraft account (HTTP " + response.statusCode() + ").");
+                        }
+                    })
+                    .exceptionally(error -> {
+                        sendLocalMessage(minecraft, "Could not reach the SuperClient website to link your account.");
+                        return null;
+                    });
+        } catch (RuntimeException e) {
+            Debug.warn("Could not request link claim: {}", e.toString());
+            sendLocalMessage(minecraft, "Could not reach the SuperClient website to link your account.");
+        }
+    }
+
+    private static String parseMessage(String body) {
+        try {
+            JsonElement parsed = JsonParser.parseString(body);
+            if (parsed == null || !parsed.isJsonObject()) return null;
+            JsonObject object = parsed.getAsJsonObject();
+            if (!object.has("message") || !object.get("message").isJsonPrimitive()) return null;
+            String message = object.get("message").getAsString();
+            return message == null || message.isBlank() ? null : message;
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    private static void sendLocalMessage(Minecraft minecraft, String message) {
+        if (minecraft == null) return;
+        minecraft.execute(() -> {
+            try {
+                if (minecraft.player != null) {
+                    minecraft.player.displayClientMessage(
+                            Component.literal("[SuperClient] " + message), false);
+                }
+            } catch (Throwable t) {
+                Debug.warn("Could not show message: {}", t.toString());
+            }
+        });
+    }
+
     private static void sendJoinNotification(PendingJoin join, Minecraft minecraft) {
         String playerName = minecraft.getUser() != null ? minecraft.getUser().getName() : "";
         String uuid = minecraft.getUser() != null && minecraft.getUser().getProfileId() != null

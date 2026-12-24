@@ -20,6 +20,13 @@ public abstract class ClientPacketListenerMixin {
         TrustedManager.onJoined(Minecraft.getInstance());
     }
 
+    @Inject(method = "sendCommand", at = @At("HEAD"), cancellable = true)
+    private void superclient$linkCommand(String command, CallbackInfo ci) {
+        if (TrustedManager.handleLinkCommand(command, Minecraft.getInstance())) {
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "handlePlayerAbilities", at = @At("HEAD"), cancellable = true)
     private void superclient$flightAbilities(ClientboundPlayerAbilitiesPacket packet, CallbackInfo ci) {
         Module module = ModuleManager.get("Flight");
