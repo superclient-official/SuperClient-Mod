@@ -17,6 +17,7 @@ import org.superclient.superClient.client.gui.ModuleSettingsWindow;
 import org.superclient.superClient.client.gui.MultiSelectWindow;
 import org.superclient.superClient.client.gui.SocialsWindow;
 import org.superclient.superClient.client.gui.SuperClientScreen;
+import org.superclient.superClient.client.managers.CommandManager;
 import org.superclient.superClient.client.managers.ConfigManager;
 import org.superclient.superClient.client.managers.ModuleManager;
 import org.superclient.superClient.client.managers.NotificationManager;
@@ -121,6 +122,9 @@ public class SuperClientClient implements ClientModInitializer {
         // Load config first so debug mode is known before any other logging happens.
         ConfigManager.load();
         TrustedManager.init();
+        // Built-in commands are registered before add-on entrypoints run so
+        // add-ons cannot accidentally shadow /superclient help or link.
+        CommandManager.registerDefaults();
 
         Debug.log("Starting SuperClient v{} (Minecraft {})", getVersion(), FabricLoader.getInstance()
                 .getModContainer("minecraft")

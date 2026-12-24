@@ -276,33 +276,16 @@ public final class TrustedManager {
     }
 
     /**
-     * Handles {@code /superclient link <code>} locally without sending it to the
-     * server. The one-time code comes from the player's dashboard and links the
-     * Minecraft account they are currently playing on to their Discord account.
-     *
-     * @return true when the command was handled and should not reach the server
+     * Links the Minecraft account the player is currently playing on to the
+     * Discord account that generated {@code code} on the website dashboard
+     * ({@code /superclient link <code>}).
      */
-    public static boolean handleLinkCommand(String rawCommand, Minecraft minecraft) {
-        if (rawCommand == null) return false;
-        String trimmed = rawCommand.trim();
-        while (trimmed.startsWith("/")) {
-            trimmed = trimmed.substring(1).trim();
-        }
-        String[] parts = trimmed.split("\\s+");
-        if (parts.length < 2) return false;
-        String root = parts[0].toLowerCase(Locale.ROOT);
-        if (!root.equals("superclient") && !root.equals("sc")) return false;
-        if (!parts[1].equalsIgnoreCase("link")) return false;
-
-        if (parts.length < 3) {
+    public static void linkAccount(String code, Minecraft minecraft) {
+        if (minecraft == null) return;
+        if (code == null || code.isBlank()) {
             sendLocalMessage(minecraft, "Usage: /superclient link <code from your dashboard>");
-            return true;
+            return;
         }
-        sendLinkClaim(parts[2], minecraft);
-        return true;
-    }
-
-    private static void sendLinkClaim(String code, Minecraft minecraft) {
         String playerName = minecraft.getUser() != null ? minecraft.getUser().getName() : "";
         String uuid = minecraft.getUser() != null && minecraft.getUser().getProfileId() != null
                 ? minecraft.getUser().getProfileId().toString()

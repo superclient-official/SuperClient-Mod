@@ -2,6 +2,7 @@ package org.superclient.superClient.client.api;
 import net.minecraft.client.gui.screens.Screen;
 import org.superclient.superClient.client.SuperClientClient;
 import org.superclient.superClient.client.gui.BaseWindow;
+import org.superclient.superClient.client.managers.CommandManager;
 import org.superclient.superClient.client.managers.ModuleManager;
 import org.superclient.superClient.client.managers.ScreenManager;
 import org.superclient.superClient.client.managers.WindowManager;
@@ -83,6 +84,29 @@ public final class SuperClientAPI {
     }
     public void openMainScreen() {
         ScreenManager.open(ScreenManager.MAIN);
+    }
+    /**
+     * Registers a client-side chat command for {@code /superclient <name> [args...]}.
+     * Throws {@link IllegalArgumentException} when the name or an alias is already taken.
+     */
+    public SuperClientCommand registerCommand(SuperClientCommand command) {
+        return CommandManager.register(command);
+    }
+    /** Shorthand for registering a command with just a name, description and executor. */
+    public SuperClientCommand registerCommand(String name, String description, CommandExecutor executor) {
+        return CommandManager.register(SuperClientCommand.of(name, description, executor));
+    }
+    /** Removes a command by name or alias. Returns true when a command was removed. */
+    public boolean unregisterCommand(String nameOrAlias) {
+        return CommandManager.unregister(nameOrAlias);
+    }
+    /** Finds a registered command by name or alias (case-insensitive), or null. */
+    public SuperClientCommand getCommand(String nameOrAlias) {
+        return CommandManager.find(nameOrAlias);
+    }
+    /** All registered commands, including built-ins, in registration order. */
+    public List<SuperClientCommand> getCommands() {
+        return CommandManager.getCommands();
     }
     public String getVersion() {
         return SuperClientClient.getVersion();
