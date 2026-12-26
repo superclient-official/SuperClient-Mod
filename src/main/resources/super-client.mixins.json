@@ -33,6 +33,7 @@
     "ScreenMixin",
     "ServerboundMovePlayerPacketAccessor",
     "SlimeBlockMixin",
+    "SoundManagerMixin",
     "StringDecomposerMixin",
     "SweetBerryBushBlockMixin",
     "WebBlockMixin"

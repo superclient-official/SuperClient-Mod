@@ -26,6 +26,10 @@ public final class ConfigManager {
 
     private ConfigManager() {}
 
+    public static Path getPath() {
+        return CONFIG_PATH;
+    }
+
     public static void load() {
         if (!Files.exists(CONFIG_PATH)) {
             Debug.log("No config file found at {}, using defaults", CONFIG_PATH);
@@ -60,6 +64,10 @@ public final class ConfigManager {
             } catch (IllegalArgumentException ignored) {
             }
         }
+        String commandSuggestions = props.getProperty("commandSuggestions");
+        if (commandSuggestions != null) {
+            CommandManager.setCommandsVisible(Boolean.parseBoolean(commandSuggestions));
+        }
         String toggleSound = props.getProperty("moduleToggleSound");
         if (toggleSound != null) {
             NotificationManager.setSoundEnabled(Boolean.parseBoolean(toggleSound));
@@ -90,6 +98,7 @@ public final class ConfigManager {
         props.setProperty("moduleToggleMessages", Boolean.toString(NotificationManager.isChatMessagesEnabled()));
         props.setProperty("moduleToggleDestination", NotificationManager.getMessageDestination().name());
         props.setProperty("moduleToggleSound", Boolean.toString(NotificationManager.isSoundEnabled()));
+        props.setProperty("commandSuggestions", Boolean.toString(CommandManager.areCommandsVisible()));
         for (Module module : ModuleManager.getModules()) {
             String prefix = modulePrefix(module);
             props.setProperty(prefix + "enabled", Boolean.toString(module.isEnabled()));

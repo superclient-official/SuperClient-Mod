@@ -212,6 +212,8 @@ public class SuperClientScreen extends Screen {
             int rowY = y + CATEGORY_HEADER_H + 2;
             settingsRows.add(new SettingsRow("Open GUI Key", "", rowY, true, "openKey", false));
             rowY += MODULE_ROW_H;
+            settingsRows.add(new SettingsRow("Command Suggestions", "", rowY, false, "commandSuggestions", true));
+            rowY += MODULE_ROW_H;
             settingsRows.add(new SettingsRow("Toggle Messages", "", rowY, false, "toggleMessages", true));
             rowY += MODULE_ROW_H;
             settingsRows.add(new SettingsRow("Message Location", "", rowY, false, "messageLocation", false));
@@ -554,6 +556,7 @@ public class SuperClientScreen extends Screen {
     }
     private static boolean isSettingsToggleOn(String id) {
         return switch (id) {
+            case "commandSuggestions" -> org.superclient.superClient.client.managers.CommandManager.areCommandsVisible();
             case "toggleMessages" -> NotificationManager.isChatMessagesEnabled();
             case "toggleSound" -> NotificationManager.isSoundEnabled();
             default -> Debug.isEnabled();
@@ -561,6 +564,8 @@ public class SuperClientScreen extends Screen {
     }
     private static void toggleSettingsRow(String id) {
         switch (id) {
+            case "commandSuggestions" -> org.superclient.superClient.client.managers.CommandManager.setCommandsVisible(
+                    !org.superclient.superClient.client.managers.CommandManager.areCommandsVisible());
             case "toggleMessages" -> NotificationManager.setChatMessagesEnabled(!NotificationManager.isChatMessagesEnabled());
             case "toggleSound" -> NotificationManager.setSoundEnabled(!NotificationManager.isSoundEnabled());
             default -> {

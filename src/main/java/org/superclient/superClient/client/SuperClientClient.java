@@ -11,6 +11,7 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 import org.superclient.superClient.client.api.SuperClientAPI;
 import org.superclient.superClient.client.api.SuperClientEntrypoint;
+import org.superclient.superClient.client.commands.ClientCommandRegistrar;
 import org.superclient.superClient.client.gui.ColorPickerWindow;
 import org.superclient.superClient.client.gui.EntityColorWindow;
 import org.superclient.superClient.client.gui.ModuleSettingsWindow;
@@ -60,6 +61,31 @@ import org.superclient.superClient.client.modules.visual.Nametags;
 import org.superclient.superClient.client.modules.movement.NoFall;
 import org.superclient.superClient.client.modules.visual.Tracers;
 import org.superclient.superClient.client.modules.visual.Trajectories;
+import org.superclient.superClient.client.modules.combat.AnchorAura;
+import org.superclient.superClient.client.modules.combat.AttributeSwap;
+import org.superclient.superClient.client.modules.combat.AutoArmor;
+import org.superclient.superClient.client.modules.combat.AutoEXP;
+import org.superclient.superClient.client.modules.combat.AutoWeapon;
+import org.superclient.superClient.client.modules.combat.AutoWeb;
+import org.superclient.superClient.client.modules.combat.BowAimbot;
+import org.superclient.superClient.client.modules.combat.BowSpam;
+import org.superclient.superClient.client.modules.combat.Criticals;
+import org.superclient.superClient.client.modules.combat.CrystalAura;
+import org.superclient.superClient.client.modules.combat.Hitboxes;
+import org.superclient.superClient.client.modules.combat.KillAura;
+import org.superclient.superClient.client.modules.combat.Offhand;
+import org.superclient.superClient.client.modules.combat.Surround;
+import org.superclient.superClient.client.modules.utility.BookBot;
+import org.superclient.superClient.client.modules.utility.InventoryTweaks;
+import org.superclient.superClient.client.modules.utility.MessageAura;
+import org.superclient.superClient.client.modules.utility.Notebot;
+import org.superclient.superClient.client.modules.utility.Notifier;
+import org.superclient.superClient.client.modules.utility.Nuker;
+import org.superclient.superClient.client.modules.utility.PacketCanceller;
+import org.superclient.superClient.client.modules.utility.PacketLogger;
+import org.superclient.superClient.client.modules.utility.ServerSpoof;
+import org.superclient.superClient.client.modules.utility.SoundBlocker;
+import org.superclient.superClient.client.modules.utility.Spam;
 import org.superclient.superClient.client.util.Debug;
 
 public class SuperClientClient implements ClientModInitializer {
@@ -119,10 +145,40 @@ public class SuperClientClient implements ClientModInitializer {
         ModuleManager.register(new Reach());
         ModuleManager.register(new SpeedMine());
 
+        // Combat
+        ModuleManager.register(new AnchorAura());
+        ModuleManager.register(new AttributeSwap());
+        ModuleManager.register(new AutoArmor());
+        ModuleManager.register(new AutoEXP());
+        ModuleManager.register(new AutoWeapon());
+        ModuleManager.register(new AutoWeb());
+        ModuleManager.register(new BowAimbot());
+        ModuleManager.register(new BowSpam());
+        ModuleManager.register(new Criticals());
+        ModuleManager.register(new CrystalAura());
+        ModuleManager.register(new Hitboxes());
+        ModuleManager.register(new KillAura());
+        ModuleManager.register(new Offhand());
+        ModuleManager.register(new Surround());
+
+        // Utility
+        ModuleManager.register(new Nuker());
+        ModuleManager.register(new InventoryTweaks());
+        ModuleManager.register(new BookBot());
+        ModuleManager.register(new MessageAura());
+        ModuleManager.register(new Notebot());
+        ModuleManager.register(new Notifier());
+        ModuleManager.register(new PacketCanceller());
+        ModuleManager.register(new PacketLogger());
+        ModuleManager.register(new ServerSpoof());
+        ModuleManager.register(new SoundBlocker());
+        ModuleManager.register(new Spam());
+
         ConfigManager.load();
         TrustedManager.init();
 
         CommandManager.registerDefaults();
+        ClientCommandRegistrar.register();
 
         Debug.log("Starting SuperClient v{} (Minecraft {})", getVersion(), FabricLoader.getInstance()
                 .getModContainer("minecraft")
